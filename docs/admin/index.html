@@ -113,13 +113,19 @@
                         </select>
                     </label>
 
-                    <div class="admin__field">
-                        <span>Vista previa</span>
-                        <img id="field-preview" class="admin__preview" alt="Vista previa" hidden>
+                    <div class="admin__field admin__field--full">
+                        <span>Foto del producto</span>
+                        <div class="admin__photo-row">
+                            <img id="field-preview" class="admin__preview" alt="Vista previa" hidden>
+                            <div class="admin__photo-actions">
+                                <button type="button" class="btn btn--outline btn--small" id="remove-photo-btn" hidden>Quitar foto</button>
+                                <p class="admin__photo-hint" id="photo-hint">Podés subir una foto nueva, pegar una URL o quitar la actual.</p>
+                            </div>
+                        </div>
                     </div>
 
                     <label class="admin__field admin__field--full">
-                        <span>Subir foto</span>
+                        <span>Subir foto nueva</span>
                         <input type="file" id="field-file" accept="image/*">
                     </label>
 

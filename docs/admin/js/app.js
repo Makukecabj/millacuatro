@@ -20,6 +20,7 @@ let pendingDeleteId = null;     // producto confirmado para borrar
 let selectedSizes = new Set();
 let selectedColors = new Set();
 let objectUrls = [];            // previews a liberar
+let photoRemoved = false;       // el usuario quitó la foto actual (se aplica al guardar)
 
 const views = {
     setup: $("setup-panel"),
@@ -257,17 +258,26 @@ function renderOptionChips(kind, presets, selected) {
 
 function setPreview(url) {
     const preview = $("field-preview");
+    const removeBtn = $("remove-photo-btn");
+    const hint = $("photo-hint");
+
     if (!url) {
         preview.hidden = true;
         preview.removeAttribute("src");
+        if (removeBtn) removeBtn.hidden = true;
+        if (hint) hint.textContent = "Sin foto. Podés subir una nueva o pegar una URL.";
         return;
     }
+
     preview.src = resolveImageSrc(url);
     preview.hidden = false;
+    if (removeBtn) removeBtn.hidden = false;
+    if (hint) hint.textContent = "Podés reemplazarla subiendo otra foto, pegando una URL o quitarla.";
 }
 
 function openProductModal(product = null) {
     currentProduct = product;
+    photoRemoved = false;
     setError("form-error", "");
     $("form-modal-title").textContent = product ? "Editar producto" : "Nuevo producto";
     $("save-btn").textContent = product ? "Guardar cambios" : "Crear producto";
@@ -332,7 +342,13 @@ async function saveProduct(event) {
     const file = $("field-file").files[0];
 
     try {
-        if (file) image = await uploadImage(file);
+        if (file) {
+            image = await uploadImage(file);
+        } else if (photoRemoved) {
+            image = "";
+        }
+
+        // Si no hay foto, usamos un placeholder para que la tarjeta no quede rota.
         if (!image) image = "/assets/productos/producto-01.jpg";
 
         const payload = {
@@ -363,8 +379,10 @@ async function saveProduct(event) {
 
         if (result.error) throw result.error;
 
-        // Si se reemplazó la foto, limpiamos la vieja (best-effort: el UPDATE ya terminó).
-        if (currentProduct && file) await removeOldPhoto(currentProduct);
+        // Si la foto cambió (se quitó, se reemplazó o se puso otra URL), limpiamos la vieja del Storage.
+        if (currentProduct && currentProduct.image && currentProduct.image !== image) {
+            await removeOldPhoto(currentProduct);
+        }
 
         closeProductModal();
         setMessage("Producto guardado. La tienda ya se actualizó.");
@@ -381,13 +399,23 @@ function bindFormEvents() {
     $("field-file").addEventListener("change", (event) => {
         const file = event.target.files[0];
         if (!file) return;
+        photoRemoved = false;
         const url = URL.createObjectURL(file);
         objectUrls.push(url);
         setPreview(url);
     });
 
     $("field-image-url").addEventListener("input", (event) => {
-        if (!$("field-file").files.length) setPreview(event.target.value.trim());
+        if ($("field-file").files.length) return;
+        photoRemoved = false;
+        setPreview(event.target.value.trim());
+    });
+
+    $("remove-photo-btn").addEventListener("click", () => {
+        photoRemoved = true;
+        $("field-file").value = "";
+        $("field-image-url").value = "";
+        setPreview("");
     });
 
     document.querySelectorAll("[data-add-option]").forEach((button) => {

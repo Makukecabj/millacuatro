@@ -277,6 +277,27 @@ body.admin select {
     background: var(--bg-alt);
 }
 
+.admin__photo-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.admin__photo-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.admin__photo-hint {
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.4;
+    margin: 0;
+}
+
 .admin__error {
     min-height: 1.2rem;
     font-size: 0.82rem;
